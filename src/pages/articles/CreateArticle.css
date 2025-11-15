@@ -1,0 +1,105 @@
+.create-article-page {
+    width: 100%;
+    min-height: 100vh;
+    background: #f4f5f7;
+    display: flex;
+    justify-content: center;
+    padding-top: 40px;
+}
+
+.create-card {
+    width: 500px;
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+}
+
+.create-card h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+/* Upload Section */
+.upload-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.article-preview {
+    width: 180px;
+    height: 140px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid #ddd;
+    margin-bottom: 10px;
+}
+
+.upload-label {
+    background: #007bff;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.upload-label:hover {
+    background: #005fcc;
+}
+
+/* Form Inputs */
+.create-card label {
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+}
+
+.create-card input,
+.create-card textarea,
+.create-card select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    margin-bottom: 15px;
+    outline: none;
+    font-size: 15px;
+    background: #fafafa;
+}
+
+.create-card textarea {
+    resize: none;
+    height: 100px;
+}
+
+/* Submit Button */
+.post-btn {
+    width: 100%;
+    padding: 12px;
+    background: #28a745;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 5px;
+    transition: 0.2s;
+}
+
+.post-btn:hover {
+    background: #1f8b38;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .create-card {
+        width: 90%;
+    }
+}

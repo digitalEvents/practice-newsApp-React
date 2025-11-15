@@ -48,7 +48,10 @@ const ForgetPassword: React.FC = () => {
                 </div>
             </div>
             <div className="auth-container">
-                <h2>Change Password</h2>
+                <div className="auth-header">
+                    <h2>Change Password</h2>
+                    <span className="close-btnn" onClick={() => navigate("/profile")}>×</span>
+                </div>
 
                 <form onSubmit={handleSubmit} className="reset-form">
                     {/* Email */}

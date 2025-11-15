@@ -210,6 +210,10 @@ const Signup: React.FC = () => {
     const [email, setEmail] = useState("");
     const [mobile, setMobile] = useState("");
     const [password, setPassword] = useState("");
+
+    // ✅ Default role set to "user" so backend never receives empty string
+    const [role, setRole] = useState("user");
+
     const [agree, setAgree] = useState(true);
     const [message, setMessage] = useState<{ text: string; type: "success" | "error" | "" }>({
         text: "",
@@ -224,35 +228,38 @@ const Signup: React.FC = () => {
 
     const handleSignup = async (e: React.FormEvent) => {
         e.preventDefault();
-        try {
-            await api.post("/auth/signup", { name, email, mobile, password });
 
-            // ✅ Show success popup
-            setMessage({ text: "Signup successful! Redirecting to login...", type: "success" });
+        try {
+            const payload = { name, email, mobile, password, role };
+            console.log("SIGNUP PAYLOAD:", payload);
+
+            await api.post("/auth/signup", payload);
+
+            setMessage({
+                text: "Signup successful! Redirecting to login...",
+                type: "success",
+            });
 
             setTimeout(() => {
                 navigate("/login");
                 setMessage({ text: "", type: "" });
             }, 1500);
         } catch (error: any) {
-            debugger;
+            console.error("SIGNUP ERROR:", error);
+
             const msg = error.response?.data?.message || "";
             let errorMsg = "Signup failed. Try again.";
 
-            // ✅ Improved detection for duplicate email or mobile
             if (
                 msg.toLowerCase().includes("already") ||
                 msg.toLowerCase().includes("exist") ||
                 msg.toLowerCase().includes("duplicate") ||
-                msg.toLowerCase().includes("taken") ||
                 msg.toLowerCase().includes("used")
             ) {
-                errorMsg =
-                    "This email or mobile number is already registered. Please use a different one.";
+                errorMsg = "This email or mobile number is already registered.";
             }
 
             setMessage({ text: errorMsg, type: "error" });
-
             setTimeout(() => setMessage({ text: "", type: "" }), 3000);
         }
     };
@@ -272,7 +279,10 @@ const Signup: React.FC = () => {
 
             <div className="auth-container">
                 <h2>Create Account</h2>
+                <span className="close-btnn" onClick={() => navigate("/")}>×</span>
+
                 <form onSubmit={handleSignup}>
+                    {/* NAME */}
                     <input
                         type="text"
                         placeholder="Full Name"
@@ -281,6 +291,7 @@ const Signup: React.FC = () => {
                         required
                     />
 
+                    {/* EMAIL */}
                     <input
                         type="email"
                         placeholder="Email address"
@@ -289,6 +300,7 @@ const Signup: React.FC = () => {
                         required
                     />
 
+                    {/* MOBILE */}
                     <input
                         type="text"
                         placeholder="Mobile number"
@@ -297,6 +309,7 @@ const Signup: React.FC = () => {
                         required
                     />
 
+                    {/* PASSWORD */}
                     <input
                         type="password"
                         placeholder="Password"
@@ -305,6 +318,21 @@ const Signup: React.FC = () => {
                         required
                     />
 
+                    {/* ROLE (Styled like inputs) */}
+                    <select
+                        name="role"
+                        value={role}
+                        onChange={(e) => setRole(e.target.value)}
+                        required
+                        className="input-select"
+                    >
+                        <option value="user">User</option>
+                        <option value="writer">Writer</option>
+                        <option value="editor">Editor</option>
+                        <option value="admin">Admin</option>
+                    </select>
+
+                    {/* AGREEMENT */}
                     <label className="agree-checkbox">
                         <input
                             type="checkbox"
@@ -325,7 +353,7 @@ const Signup: React.FC = () => {
                 </p>
             </div>
 
-            {/* ✅ Popup Message */}
+            {/* Popup Message */}
             {message.text && (
                 <div className={`popup-message ${message.type}`}>
                     {message.text}

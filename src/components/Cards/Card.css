@@ -1,0 +1,18 @@
+.card h3 {
+    margin: 0 0 8px 0;
+    font-size: 1rem;
+}
+
+.card p {
+    font-size: 0.9rem;
+    text-align: center;
+    word-wrap: break-word;
+}
+
+.card-image {
+    width: 50%;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-left: 10px;
+}

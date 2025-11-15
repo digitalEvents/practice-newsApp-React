@@ -1,20 +1,26 @@
-import React, { useEffect, useState } from "react";
-import { Search, Menu, ChevronRight, X } from "lucide-react";
+import React, { useContext, useEffect, useState } from "react";
+import { Search, Menu, ChevronRight, X, LogOut } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../../assets/logo1.png";
+import noProfileImage from "../../assets/no_profile_image.png";
 import "./Navbar.css";
+import { ThemeContext } from "../../contexts/ThemeContext";
+import api from "../../services/api";
 
 const Navbar: React.FC = () => {
     const [searchTerm, setSearchTerm] = useState("");
     const [filteredPages, setFilteredPages] = useState<{ name: string; path: string }[]>([]);
     const [menuOpen, setMenuOpen] = useState(false);
+    const [user, setUser] = useState<any>(null);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const navigate = useNavigate();
+    const { theme, toggleTheme } = useContext(ThemeContext);
 
     const regions = [
         { name: "Local", path: "/local" },
         { name: "India", path: "/india" },
         { name: "World", path: "/world" },
+        { name: "Article", path: "/articles" },
     ];
 
     const topics = [
@@ -29,7 +35,6 @@ const Navbar: React.FC = () => {
 
     const pages = [...regions, ...topics];
 
-    // Filter pages based on search
     useEffect(() => {
         if (searchTerm.trim() === "") {
             setFilteredPages([]);
@@ -41,48 +46,56 @@ const Navbar: React.FC = () => {
         }
     }, [searchTerm]);
 
-    // Navigate when user presses Enter
-    const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === "Enter" && searchTerm.trim() !== "") {
-            const foundPage = pages.find(
-                (page) => page.name.toLowerCase() === searchTerm.toLowerCase()
-            );
-
-            if (foundPage) {
-                navigate(foundPage.path);
-                setFilteredPages([]);
-                setSearchTerm("");
-            } else {
-                alert("No matching page found.");
-            }
-        }
-    };
-
     useEffect(() => {
         const token = localStorage.getItem("token");
         setIsLoggedIn(!!token);
+
+        // try to load user from localStorage first
+        const localUser = localStorage.getItem("user");
+        if (localUser) {
+            setUser(JSON.parse(localUser));
+        }
+
+        // If token present but user not in localStorage, fetch profile
+        if (token && !localUser) {
+            api
+                .get("/auth/profile")
+                .then((res) => {
+                    setUser(res.data);
+                    localStorage.setItem("user", JSON.stringify(res.data));
+                    if (res.data.role) localStorage.setItem("role", res.data.role);
+                })
+                .catch(() => {
+                    // invalid token
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("role");
+                    localStorage.removeItem("user");
+                    setIsLoggedIn(false);
+                    setUser(null);
+                });
+        }
     }, []);
 
     const handleLogout = () => {
         localStorage.removeItem("token");
+        localStorage.removeItem("role");
+        localStorage.removeItem("user");
+        localStorage.setItem("theme", "light");
+        toggleTheme("light");
         setIsLoggedIn(false);
         navigate("/login");
     };
 
+    const role = localStorage.getItem("role");
+
     return (
         <header className="navbar">
             <div className="navbar-top">
-                {/* Logo */}
-                <div
-                    className="navbar-logo"
-                    onClick={() => navigate("/")}
-                    style={{ cursor: "pointer" }}
-                >
+                <div className="navbar-logo" onClick={() => navigate("/")} style={{ cursor: "pointer" }}>
                     <img src={logo} alt="SURYA" />
                     <h1>SURYA</h1>
                 </div>
 
-                {/* 🔍 Search with live dropdown */}
                 <div className="navbar-search">
                     <Search className="icon" />
                     <input
@@ -90,7 +103,15 @@ const Navbar: React.FC = () => {
                         placeholder="Search articles..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        onKeyDown={handleSearch}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" && searchTerm.trim()) {
+                                const found = pages.find((p) => p.name.toLowerCase() === searchTerm.toLowerCase());
+                                if (found) navigate(found.path);
+                                else alert("No matching page found.");
+                                setSearchTerm("");
+                                setFilteredPages([]);
+                            }
+                        }}
                     />
                     {searchTerm && (
                         <X
@@ -103,7 +124,6 @@ const Navbar: React.FC = () => {
                         />
                     )}
 
-                    {/* Dropdown suggestions */}
                     {filteredPages.length > 0 && (
                         <ul className="search-dropdown">
                             {filteredPages.map((page) => (
@@ -122,58 +142,68 @@ const Navbar: React.FC = () => {
                     )}
                 </div>
 
-                {/* Right side buttons */}
                 <div className="navbar-right">
                     <Link to="/subscribe" className="nav-link-btn">
                         Subscribe
                     </Link>
-                    <Link to="/enterprise" className="nav-link-btn">
-                        Enterprise
-                    </Link>
-                    {isLoggedIn ? (
-                        <button onClick={handleLogout} className="nav-link-btn">
-                            Logout
-                        </button>
-                    ) : (
-                        <Link to="/login" className="nav-link-btn">
-                            Login
+
+                    {role === "editor" || role === "admin" ? (
+                        <Link to="/create-article" className="nav-link-btn">
+                            Create Article
                         </Link>
-                    )}
-                    {/* <Link to="/themes" className="nav-link-btn">
-                        Themes
-                    </Link> */}
-                    <Menu
-                        className="icon menu-icon"
-                        onClick={() => setMenuOpen(true)}
-                    />
+                    ) : null}
+
+                    <Menu className="icon menu-icon" onClick={() => setMenuOpen(true)} />
                 </div>
             </div>
 
-            {/* NAVBAR LINKS */}
             <nav className="navbar-links">
-                {regions.map((region) => (
-                    <Link key={region.name} to={region.path} className="nav-item">
-                        {region.name}
+                {regions.map((r) => (
+                    <Link key={r.name} to={r.path} className="nav-item">
+                        {r.name}
                     </Link>
                 ))}
-                {topics.map((topic) => (
-                    <Link key={topic.name} to={topic.path} className="nav-item">
-                        {topic.name}
+                {topics.map((t) => (
+                    <Link key={t.name} to={t.path} className="nav-item">
+                        {t.name}
                     </Link>
                 ))}
             </nav>
 
-            {/* SIDE MENU */}
             {menuOpen && (
                 <div className="menu-overlay" onClick={() => setMenuOpen(false)}>
                     <div className="menu-panel" onClick={(e) => e.stopPropagation()}>
                         <div className="menu-header">
-                            <h3>Menu</h3>
-                            <X
-                                size={24}
-                                className="close-icon"
-                                onClick={() => setMenuOpen(false)}
-                            />
+                            <div
+                                className="menu-header-left"
+                                onClick={() => {
+                                    if (isLoggedIn) navigate("/profile");
+                                    else navigate("/login");
+                                    setMenuOpen(false);
+                                }}
+                                style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}
+                            >
+                                <img
+                                    src={(user && user.profileImage) || noProfileImage}
+                                    alt="Profile"
+                                    className="profile-icon"
+                                    style={{ width: 36, height: 36, borderRadius: "50%", objectFit: "cover" }}
+                                />
+                                <h3 style={{ margin: 0, color: "var(--accent-color)" }}>
+                                    {isLoggedIn && user ? user.name : "Sign In"}
+                                </h3>
+                            </div>
+
+                            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                                {isLoggedIn && (
+                                    <div className="theme-toggle">
+                                        <button className={`theme-btn ${theme === "light" ? "active" : ""}`} onClick={() => toggleTheme("light")} title="Light Mode">☀️</button>
+                                        <button className={`theme-btn ${theme === "dark" ? "active" : ""}`} onClick={() => toggleTheme("dark")} title="Dark Mode">🌙</button>
+                                        <button className={`theme-btn ${theme === "blue" ? "active" : ""}`} onClick={() => toggleTheme("blue")} title="Blue Mode">💙</button>
+                                    </div>
+                                )}
+                                <X size={24} className="close-icon" onClick={() => setMenuOpen(false)} />
+                            </div>
                         </div>
 
                         <div className="menu-section">
@@ -181,10 +211,7 @@ const Navbar: React.FC = () => {
                             <ul>
                                 {regions.map((region) => (
                                     <li key={region.name}>
-                                        <Link
-                                            to={region.path}
-                                            onClick={() => setMenuOpen(false)}
-                                        >
+                                        <Link to={region.path} onClick={() => setMenuOpen(false)}>
                                             {region.name} <ChevronRight size={14} />
                                         </Link>
                                     </li>
@@ -197,16 +224,25 @@ const Navbar: React.FC = () => {
                             <ul>
                                 {topics.map((topic) => (
                                     <li key={topic.name}>
-                                        <Link
-                                            to={topic.path}
-                                            onClick={() => setMenuOpen(false)}
-                                        >
+                                        <Link to={topic.path} onClick={() => setMenuOpen(false)}>
                                             {topic.name} <ChevronRight size={14} />
                                         </Link>
                                     </li>
                                 ))}
                             </ul>
                         </div>
+
+                        {isLoggedIn ? (
+                            <div className="logout-section">
+                                <div className="logout-btnn" onClick={() => { handleLogout(); setMenuOpen(false); }}>
+                                    <LogOut size={18} style={{ marginRight: 8 }} /> Logout
+                                </div>
+                            </div>
+                        ) : (
+                            <div style={{ padding: 12 }}>
+                                <Link to="/login" onClick={() => setMenuOpen(false)}>Login</Link>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}

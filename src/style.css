@@ -1,20 +1,78 @@
-:root {
+/* === Theme Variables === */
+/* body[data-theme="light"] {
     --primary-color: #ffffff;
-    /* Navbar background */
+    --bg-color: #ffffff;
+    --text-color: #111111;
     --accent-color: #c30000;
-    /* Red accent (matches your logo) */
-    --text-color: #222222;
-    /* Default text color */
 }
 
-body.dark {
+body[data-theme="dark"] {
     --primary-color: #121212;
-    --accent-color: #ff4d4d;
-    --text-color: #f1f1f1;
+    --bg-color: #121212;
+    --text-color: #f5f5f5;
+    --accent-color: #ffcc00;
 }
 
-body.light {
+body[data-theme="blue"] {
+    --primary-color: #e9f3ff;
+    --bg-color: #e9f3ff;
+    --text-color: #102542;
+    --accent-color: #0077ff;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background 0.3s, color 0.3s;
+} */
+
+/* === Theme Variables === */
+body[data-theme="light"] {
     --primary-color: #ffffff;
-    --accent-color: #c30000;
-    --text-color: #222222;
+    --bg-color: #ffffff;
+    --text-color: #111111;
+    --accent-color: #0077ff;
+}
+
+body[data-theme="dark"] {
+    --primary-color: #121212;
+    --bg-color: #121212;
+    --text-color: #f5f5f5;
+    --accent-color: #ffcc00;
+}
+
+body[data-theme="blue"] {
+    --primary-color: #e9f3ff;
+    --bg-color: #e9f3ff;
+    --text-color: #102542;
+    --accent-color: #0077ff;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background 0.3s, color 0.3s;
+}
+
+/* Generic Card Styling */
+.card,
+.article-card,
+.edit-card,
+.auth-container {
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    border: 1px solid var(--accent-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+}
+
+button {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+    border: none;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    opacity: 0.9;
 }

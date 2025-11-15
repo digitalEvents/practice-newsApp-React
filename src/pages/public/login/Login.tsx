@@ -18,20 +18,56 @@ const Login: React.FC = () => {
         navigate("/");
     };
 
+    // const handleLogin = async (e: React.FormEvent) => {
+    //     e.preventDefault();
+    //     setShowForgetPassword(false);
+
+    //     try {
+    //         const response = await api.post("/auth/login", { email, password });
+    //         localStorage.setItem("token", response.data.token);
+
+    //         setMessage({ text: "Login successful! Redirecting...", type: "success" });
+
+    //         setTimeout(() => {
+    //             navigate("/");
+    //             setMessage({ text: "", type: "" });
+    //         }, 1500);
+    //     } catch (error: any) {
+    //         setMessage({ text: "Login failed! Please check your credentials.", type: "error" });
+    //         setShowForgetPassword(true);
+
+    //         setTimeout(() => setMessage({ text: "", type: "" }), 3000);
+    //     }
+    // };
+
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         setShowForgetPassword(false);
 
         try {
             const response = await api.post("/auth/login", { email, password });
-            localStorage.setItem("token", response.data.token);
+
+            const { token, user } = response.data;
+
+            // Save token and role
+            localStorage.setItem("token", token);
+            localStorage.setItem("role", user.role);
+            localStorage.setItem("user", JSON.stringify(user));
 
             setMessage({ text: "Login successful! Redirecting...", type: "success" });
 
             setTimeout(() => {
-                navigate("/");
+                // Redirect based on role
+                if (user.role === "admin") {
+                    navigate("/admin-dashboard");
+                } else if (user.role === "editor") {
+                    navigate("/editor-dashboard");
+                } else {
+                    navigate("/");
+                }
                 setMessage({ text: "", type: "" });
-            }, 1500);
+            }, 1200);
+
         } catch (error: any) {
             setMessage({ text: "Login failed! Please check your credentials.", type: "error" });
             setShowForgetPassword(true);
@@ -55,6 +91,7 @@ const Login: React.FC = () => {
 
             <div className="auth-container">
                 <h2>Welcome Back</h2>
+                <span className="close-btnn" onClick={() => navigate("/")}>×</span>
                 <form onSubmit={handleLogin}>
                     <input
                         type="email"
